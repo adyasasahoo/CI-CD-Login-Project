@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CI/CD Login Project</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <div class="login-card">
+
+            <!-- LOGIN FORM -->
+            <section id="loginSection">
+
+                <h1>Welcome Back</h1>
+                <p class="subtitle">Sign in to continue</p>
+
+                <form id="loginForm">
+
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email"
+                            placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <div class="password-input">
+                            <input type="password" id="password"
+                                placeholder="Enter your password" required>
+                            <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" data-password-target="password">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label>
+                            <input type="checkbox" id="remember">
+                            Remember me
+                        </label>
+
+                        <a href="#" id="forgotPassword">Forgot Password?</a>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Sign In
+                    </button>
+
+                    <p id="message" class="message"></p>
+
+                </form>
+
+                <p class="switch-text">
+                    Don't have an account?
+                    <a href="#" id="showRegister">Create Account</a>
+                </p>
+
+            </section>
+
+
+            <!-- REGISTRATION FORM -->
+            <section id="registerSection" hidden>
+
+                <h1>Create Account</h1>
+                <p class="subtitle">Join us and get started</p>
+
+                <form id="registerForm">
+
+                    <div class="input-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName"
+                            placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="registerEmail">Email Address</label>
+                        <input type="email" id="registerEmail"
+                            placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="registerPassword">Password</label>
+                        <div class="password-input">
+                            <input type="password" id="registerPassword"
+                                placeholder="Create a password"
+                                minlength="8" required>
+                            <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" data-password-target="registerPassword">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="password-strength">
+                            <div id="strengthBar"></div>
+                        </div>
+
+                        <small id="strengthText">Password strength</small>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <div class="password-input">
+                            <input type="password" id="confirmPassword"
+                                placeholder="Confirm your password" required>
+                            <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false" data-password-target="confirmPassword">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label>
+                            <input type="checkbox" id="terms" required>
+                            I agree to the Terms and Conditions
+                        </label>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        Create Account
+                    </button>
+
+                    <p id="registerMessage" class="message"></p>
+
+                </form>
+
+                <p class="switch-text">
+                    Already have an account?
+                    <a href="#" id="showLogin">Sign In</a>
+                </p>
+
+            </section>
+
+
+            <!-- USER DASHBOARD -->
+            <section id="dashboardSection" hidden>
+
+                <h1>Welcome!</h1>
+
+                <p class="subtitle">
+                    You have successfully logged in.
+                </p>
+
+                <div class="dashboard-content">
+
+                    <h2>Hello, <span id="dashboardName">User</span>!</h2>
+
+                    <p class="dashboard-label">Account Email</p>
+                    <p id="dashboardEmail"></p>
+
+                    <p class="dashboard-status">
+                        Account Status: Active
+                    </p>
+
+                </div>
+
+                <button type="button" id="logoutBtn" class="submit-btn">
+                    Sign Out
+                </button>
+
+                <p id="logoutMessage" class="message"></p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
