@@ -12,17 +12,23 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Prefer local DB_* settings for development. Render can use DATABASE_URL,
-// including when no local settings are present in its environment.
-const localDatabaseKeys = ["DB_USER", "DB_HOST", "DB_NAME", "DB_PASSWORD", "DB_PORT"];
-const hasLocalDatabaseConfig = localDatabaseKeys.every((key) => Boolean(process.env[key]));
+const localDatabaseKeys = [
+    "DB_USER",
+    "DB_HOST",
+    "DB_NAME",
+    "DB_PASSWORD",
+    "DB_PORT"
+];
+
+const hasLocalDatabaseConfig = localDatabaseKeys.every(
+    key => Boolean(process.env[key])
+);
+
 const useDatabaseUrl = Boolean(process.env.DATABASE_URL) &&
     (process.env.NODE_ENV === "production" || !hasLocalDatabaseConfig);
 
 if (!useDatabaseUrl && !hasLocalDatabaseConfig) {
-    throw new Error(
-        "Database configuration is missing. Set DATABASE_URL or all local DB_USER, DB_HOST, DB_NAME, DB_PASSWORD, and DB_PORT values."
-    );
+    throw new Error("Database configuration is missing.");
 }
 
 const pool = useDatabaseUrl
@@ -38,26 +44,24 @@ const pool = useDatabaseUrl
         port: Number(process.env.DB_PORT)
     });
 
-console.log(`PostgreSQL configuration: ${useDatabaseUrl ? "DATABASE_URL" : "local DB_* settings"}`);
+console.log(
+    `PostgreSQL configuration: ${
+        useDatabaseUrl ? "DATABASE_URL" : "local DB_* settings"
+    }`
+);
 
 function logDatabaseError(operation, error) {
-    // Log diagnostic codes only; never log connection strings or credentials.
     console.error(`${operation} failed:`, {
-        code: error.code || error.errno || "UNKNOWN",
-        severity: error.severity || undefined,
-        routine: error.routine || undefined,
-        syscall: error.syscall || undefined
+        code: error.code || "UNKNOWN",
+        severity: error.severity || undefined
     });
 }
 
+// MIDDLEWARE
+app.set("trust proxy", 1);
 
-// Middleware
 app.use(cors());
 app.use(express.json());
-
-// Session configuration
-
-app.set("trust proxy", 1);
 
 app.use(session({
     secret: process.env.SESSION_SECRET,
@@ -71,44 +75,44 @@ app.use(session({
     }
 }));
 
-// Serve the existing custom dashboard only to authenticated sessions.
-// The project currently stores the file as superstore_dashboard.html, so
-// /dashboard.html maps to that file without changing its contents.
-const serveDashboard = (req, res) => {
+// AUTHENTICATION MIDDLEWARE
+function requireAuth(req, res, next) {
     if (!req.session.user) {
         return res.redirect(303, "/");
     }
 
+    next();
+}
+
+// WELCOME PAGE - PROTECTED
+app.get("/welcome.html", requireAuth, (req, res) => {
     res.set("Cache-Control", "no-store");
-    return res.sendFile("superstore_dashboard.html", {
-        root: path.join(__dirname, "public")
-    });
-};
-
-app.get("/dashboard.html", serveDashboard);
-// Keep the existing on-disk filename protected as well.
-app.get("/superstore_dashboard.html", serveDashboard);
-
-// Provide a link target for a Sign Out button in the Power BI report.
-app.get("/logout", (req, res) => {
-    req.session.destroy((error) => {
-        if (error) {
-            return res.status(500).send("Unable to log out.");
-        }
-
-        res.clearCookie("connect.sid");
-        return res.redirect(303, "/");
-    });
+    res.sendFile(
+        path.join(__dirname, "public", "welcome.html")
+    );
 });
 
-// Static assets are public; dashboard HTML routes above are session-protected.
-app.use(express.static(path.join(__dirname, "public")));
+// POWER BI DASHBOARD - PROTECTED
+const serveDashboard = (req, res) => {
+    res.set("Cache-Control", "no-store");
 
+    res.sendFile(
+        path.join(__dirname, "public", "superstore_dashboard.html")
+    );
+};
 
-// Test route
-app.get("/api/test", (req, res) => {
+app.get("/dashboard.html", requireAuth, serveDashboard);
+app.get("/superstore_dashboard.html", requireAuth, serveDashboard);
+
+// CURRENT USER INFORMATION
+app.get("/api/me", requireAuth, (req, res) => {
+    res.set("Cache-Control", "no-store");
+
     res.json({
-        message: "Backend server is working successfully!"
+        user: {
+            fullName: req.session.user.fullName,
+            email: req.session.user.email
+        }
     });
 });
 
@@ -197,7 +201,8 @@ app.post("/api/login", async (req, res) => {
         const normalizedEmail = email.trim().toLowerCase();
 
         const result = await pool.query(
-            "SELECT id, full_name, email, password_hash FROM users WHERE email = $1",
+            `SELECT id, full_name, email, password_hash
+             FROM users WHERE email = $1`,
             [normalizedEmail]
         );
 
@@ -220,11 +225,8 @@ app.post("/api/login", async (req, res) => {
             });
         }
 
-        // Create a new session after successful authentication
         req.session.regenerate((error) => {
             if (error) {
-                console.error("Session error:", error.message);
-
                 return res.status(500).json({
                     message: "Unable to create login session."
                 });
@@ -268,7 +270,11 @@ app.post("/api/logout", (req, res) => {
             });
         }
 
-        res.clearCookie("connect.sid");
+        res.clearCookie("connect.sid", {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production"
+        });
 
         res.json({
             message: "Logged out successfully!"
@@ -276,16 +282,34 @@ app.post("/api/logout", (req, res) => {
     });
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+// OPTIONAL LOGOUT LINK
+app.get("/logout", (req, res) => {
+    req.session.destroy(() => {
+        res.clearCookie("connect.sid");
+        res.redirect(303, "/");
+    });
 });
 
-// Check database connection
+// STATIC FILES
+app.use(express.static(path.join(__dirname, "public")));
+
+// TEST ROUTE
+app.get("/api/test", (req, res) => {
+    res.json({
+        message: "Backend server is working successfully!"
+    });
+});
+
+// START SERVER
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    console.log(`Open your application: http://localhost:${PORT}`);
+});
+// DATABASE CONNECTION CHECK
 pool.query("SELECT NOW()")
     .then(() => {
         console.log("PostgreSQL connected successfully!");
     })
-    .catch((error) => {
+    .catch(error => {
         logDatabaseError("Database connection", error);
     });

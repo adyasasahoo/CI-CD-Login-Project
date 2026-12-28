@@ -236,8 +236,7 @@ if (loginForm) {
             }
 
             // REDIRECT TO DASHBOARD AFTER SUCCESSFUL LOGIN
-            window.location.replace("/dashboard.html");
-
+            window.location.replace("/welcome.html");
         } catch (error) {
 
             loginMessage.style.color = "#FF7777";

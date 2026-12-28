@@ -48,8 +48,7 @@ label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;l
         <button class="tab" data-page="finance">Financial Analysis</button>
         <button class="tab" data-page="growth">Growth Analysis</button>
     </nav>
-    <button type="button" id="logoutBtn" class="logout-btn">Logout</button>
-</div>
+    <button type="button" id="backBtn" class="logout-btn">Back</button></div>
 </header>
 <main>
 <section class="filters">
@@ -131,31 +130,13 @@ makeChart('momChart','line',months.map(x=>x[0]),monthlyGrowth,'Growth %');makeCh
 document.querySelectorAll('select').forEach(s=>s.addEventListener('change',render));
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['sales','finance','growth'].forEach(p=>document.getElementById(p+'Page').classList.toggle('hidden',p!==b.dataset.page));setTimeout(render,50)}));
 
-const logoutButton = document.getElementById('logoutBtn');
-if (logoutButton) {
-    logoutButton.addEventListener('click', async () => {
-        logoutButton.disabled = true;
-        logoutButton.textContent = 'Logging out...';
+const backButton = document.getElementById('backBtn');
 
-        try {
-            const response = await fetch('/api/logout', {
-                method: 'POST',
-                credentials: 'same-origin'
-            });
-
-            if (response.ok) {
-                window.location.replace('/');
-            } else {
-                alert('Logout failed. Please try again.');
-                logoutButton.disabled = false;
-                logoutButton.textContent = 'Logout';
-            }
-        } catch (error) {
-            alert('Unable to connect. Please try again.');
-            logoutButton.disabled = false;
-            logoutButton.textContent = 'Logout';
-        }
+if (backButton) {
+    backButton.addEventListener('click', () => {
+        window.location.href = '/welcome.html';
     });
+
 }
 
 render();

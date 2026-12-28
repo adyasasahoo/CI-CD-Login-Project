@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome | Sales Intelligence</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: Arial, sans-serif;
+            background: #101318;
+            color: #f4f1e9;
+        }
+
+        .welcome-card {
+            width: min(90%, 500px);
+            padding: 45px 30px;
+            text-align: center;
+            background: #191f28;
+            border: 1px solid #d5ad62;
+            border-radius: 16px;
+        }
+
+        h1 {
+            color: #d5ad62;
+            margin-bottom: 12px;
+        }
+
+        p {
+            color: #a9b0bb;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 13px 25px;
+            margin: 8px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #dashboardBtn {
+            background: #d5ad62;
+            color: #101318;
+        }
+
+        #logoutBtn {
+            background: #303947;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="welcome-card">
+        <h1>Welcome, <span id="userName">User</span>!</h1>
+
+        <p>You have successfully logged in.</p>
+
+        <button id="dashboardBtn">
+            Dashboard
+        </button>
+
+        <button id="logoutBtn">
+            Logout
+        </button>
+    </div>
+
+    <script>
+        // Get logged-in user information
+        async function loadUser() {
+            try {
+                const response = await fetch("/api/me", {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                });
+
+                if (!response.ok) {
+                    window.location.replace("/");
+                    return;
+                }
+
+                const data = await response.json();
+
+                document.getElementById("userName").textContent =
+                    data.user.fullName;
+
+            } catch (error) {
+                console.error("Unable to load user information:", error);
+            }
+        }
+
+        loadUser();
+
+        // Open dashboard
+        document.getElementById("dashboardBtn").addEventListener("click", function () {
+            window.location.href = "/dashboard.html";
+        });
+
+        // Logout
+        document.getElementById("logoutBtn").addEventListener("click", async function () {
+            try {
+                const response = await fetch("/api/logout", {
+                    method: "POST",
+                    credentials: "same-origin"
+                });
+
+                if (response.ok) {
+                    window.location.replace("/");
+                } else {
+                    alert("Logout failed. Please try again.");
+                }
+
+            } catch (error) {
+                alert("Unable to logout. Please try again.");
+            }
+        });
+    </script>
+
+</body>
+</html>
