@@ -1,5 +1,3 @@
-
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 * {
@@ -11,13 +9,21 @@
 body {
     font-family: 'Inter', sans-serif;
     min-height: 100vh;
-    background: radial-gradient(ellipse at 50% 45%, #20201d 0%, #111110 55%, #090909 100%);
+    background: radial-gradient(
+        ellipse at 50% 45%,
+        #20201d 0%,
+        #111110 55%,
+        #090909 100%
+    );
     color: #F5F5F5;
     position: relative;
     isolation: isolate;
 }
 
-body::before, body::after {
+/* GOLD BACKGROUND PARTICLES */
+
+body::before,
+body::after {
     content: "";
     position: fixed;
     inset: -25%;
@@ -26,23 +32,50 @@ body::before, body::after {
 }
 
 body::before {
-    background-image: radial-gradient(circle, rgba(241,217,138,.48) 0 1px, transparent 2px), radial-gradient(circle, rgba(212,175,55,.32) 0 1.5px, transparent 3px), radial-gradient(circle, rgba(212,175,55,.11) 0 5px, transparent 25px), radial-gradient(ellipse, rgba(212,175,55,.08), transparent 45%);
-    background-size: 137px 151px, 211px 197px, 370px 330px, 100% 100%;
-    background-position: 0 0, 50px 80px, 25px 40px, center;
+    background-image:
+        radial-gradient(circle, rgba(241,217,138,.48) 0 1px, transparent 2px),
+        radial-gradient(circle, rgba(212,175,55,.32) 0 1.5px, transparent 3px),
+        radial-gradient(circle, rgba(212,175,55,.11) 0 5px, transparent 25px),
+        radial-gradient(ellipse, rgba(212,175,55,.08), transparent 45%);
+
+    background-size:
+        137px 151px,
+        211px 197px,
+        370px 330px,
+        100% 100%;
+
+    background-position:
+        0 0,
+        50px 80px,
+        25px 40px,
+        center;
+
     animation: gold-drift 65s linear infinite;
 }
 
 body::after {
-    background: radial-gradient(circle at 25% 30%, rgba(212,175,55,.09), transparent 20%), radial-gradient(circle at 78% 72%, rgba(212,175,55,.07), transparent 24%);
+    background:
+        radial-gradient(circle at 25% 30%, rgba(212,175,55,.09), transparent 20%),
+        radial-gradient(circle at 78% 72%, rgba(212,175,55,.07), transparent 24%);
 }
 
 @keyframes gold-drift {
-    to { background-position: 137px 151px, -161px 277px, 395px -290px, center; }
+    to {
+        background-position:
+            137px 151px,
+            -161px 277px,
+            395px -290px,
+            center;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    body::before { animation: none; }
+    body::before {
+        animation: none;
+    }
 }
+
+/* LOGIN CONTAINER */
 
 .login-container {
     min-height: 100vh;
@@ -50,7 +83,11 @@ body::after {
     align-items: center;
     justify-content: center;
     padding: 25px;
+    position: relative;
+    z-index: 1;
 }
+
+/* LOGIN CARD */
 
 .login-card {
     width: 100%;
@@ -78,6 +115,8 @@ h1 {
     margin-bottom: 30px;
 }
 
+/* INPUT FIELDS */
+
 .input-group {
     margin-bottom: 20px;
 }
@@ -101,18 +140,6 @@ h1 {
     transition: 0.3s;
 }
 
-.password-input { position: relative; }
-.password-input input { padding-right: 48px; }
-.password-toggle {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-    display: grid; place-items: center; width: 34px; height: 34px;
-    border: 0; border-radius: 6px; background: transparent; color: #D4AF37;
-    cursor: pointer;
-}
-.password-toggle:hover, .password-toggle:focus-visible { color: #F1D98A; background: rgba(212,175,55,.1); }
-.password-toggle:focus-visible { outline: 2px solid #D4AF37; outline-offset: 1px; }
-.password-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-
 .input-group input:focus {
     border-color: #D4AF37;
     box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
@@ -121,6 +148,53 @@ h1 {
 .input-group input::placeholder {
     color: #888888;
 }
+
+/* PASSWORD VISIBILITY TOGGLE */
+
+.password-input {
+    position: relative;
+}
+
+.password-input input {
+    padding-right: 48px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #D4AF37;
+    cursor: pointer;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+    color: #F1D98A;
+    background: rgba(212,175,55,.1);
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid #D4AF37;
+    outline-offset: 1px;
+}
+
+.password-toggle svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+}
+
+/* FORM OPTIONS */
 
 .form-options {
     display: flex;
@@ -143,6 +217,8 @@ input[type="checkbox"] {
     accent-color: #D4AF37;
 }
 
+/* LINKS */
+
 a {
     color: #D4AF37;
     text-decoration: none;
@@ -152,6 +228,8 @@ a {
 a:hover {
     color: #F1D98A;
 }
+
+/* SUBMIT BUTTON */
 
 .submit-btn {
     width: 100%;
@@ -171,6 +249,8 @@ a:hover {
     box-shadow: 0 8px 20px rgba(212, 175, 55, 0.25);
 }
 
+/* SWITCH LOGIN / REGISTER */
+
 .switch-text {
     text-align: center;
     margin-top: 25px;
@@ -182,13 +262,21 @@ a:hover {
     font-weight: 600;
 }
 
+/* MESSAGES */
+
 .message {
     text-align: center;
     font-size: 13px;
     margin-top: 15px;
 }
 
-/* Password Strength */
+#registerMessage {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+/* PASSWORD STRENGTH */
 
 .password-strength {
     width: 100%;
@@ -213,24 +301,10 @@ a:hover {
     color: #D4AF37;
 }
 
-#registerMessage {
-    text-align: center;
-    font-size: 13px;
-    margin-top: 15px;
-}
+/* HIDDEN ELEMENTS */
 
 [hidden] {
     display: none !important;
-}
-
-@media (max-width: 480px) {
-    .login-card {
-        padding: 30px 22px;
-    }
-
-    h1 {
-        font-size: 25px;
-    }
 }
 
 /* USER DASHBOARD */
@@ -267,8 +341,34 @@ a:hover {
     margin-top: 15px;
 }
 
+/* LOGOUT BUTTON */
+
 #logoutBtn {
-    width: 100%;
+    width: auto;
+    min-width: 100px;
+}
+
+.logout-btn {
+    background: #D4AF37;
+    color: #151515;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+    background: #F0CC55;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(212, 175, 55, 0.25);
+}
+
+.logout-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
 }
 
 /* GOLD PARTICLE CANVAS */
@@ -282,8 +382,25 @@ a:hover {
     z-index: 0;
 }
 
-/* Keep application content above particles */
-.login-container {
-    position: relative;
-    z-index: 1;
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+    .dashboard-content {
+        padding: 18px;
+    }
+
+    .logout-btn {
+        padding: 9px 16px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 30px 22px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
 }

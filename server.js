@@ -5,34 +5,55 @@ const dotenv = require("dotenv");
 const bcrypt = require("bcrypt");
 const session = require("express-session");
 const { Pool } = require("pg");
+const path = require("path");
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// PostgreSQL connection
+// Prefer local DB_* settings for development. Render can use DATABASE_URL,
+// including when no local settings are present in its environment.
+const localDatabaseKeys = ["DB_USER", "DB_HOST", "DB_NAME", "DB_PASSWORD", "DB_PORT"];
+const hasLocalDatabaseConfig = localDatabaseKeys.every((key) => Boolean(process.env[key]));
+const useDatabaseUrl = Boolean(process.env.DATABASE_URL) &&
+    (process.env.NODE_ENV === "production" || !hasLocalDatabaseConfig);
 
-const pool = process.env.DATABASE_URL
+if (!useDatabaseUrl && !hasLocalDatabaseConfig) {
+    throw new Error(
+        "Database configuration is missing. Set DATABASE_URL or all local DB_USER, DB_HOST, DB_NAME, DB_PASSWORD, and DB_PORT values."
+    );
+}
+
+const pool = useDatabaseUrl
     ? new Pool({
         connectionString: process.env.DATABASE_URL,
-        ssl: {
-            rejectUnauthorized: false
-        }
+        ssl: { rejectUnauthorized: false }
     })
     : new Pool({
         user: process.env.DB_USER,
         host: process.env.DB_HOST,
         database: process.env.DB_NAME,
         password: process.env.DB_PASSWORD,
-        port: process.env.DB_PORT,
+        port: Number(process.env.DB_PORT)
     });
+
+console.log(`PostgreSQL configuration: ${useDatabaseUrl ? "DATABASE_URL" : "local DB_* settings"}`);
+
+function logDatabaseError(operation, error) {
+    // Log diagnostic codes only; never log connection strings or credentials.
+    console.error(`${operation} failed:`, {
+        code: error.code || error.errno || "UNKNOWN",
+        severity: error.severity || undefined,
+        routine: error.routine || undefined,
+        syscall: error.syscall || undefined
+    });
+}
 
 
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static("public"));
 
 // Session configuration
 
@@ -49,6 +70,39 @@ app.use(session({
         maxAge: 24 * 60 * 60 * 1000
     }
 }));
+
+// Serve the existing custom dashboard only to authenticated sessions.
+// The project currently stores the file as superstore_dashboard.html, so
+// /dashboard.html maps to that file without changing its contents.
+const serveDashboard = (req, res) => {
+    if (!req.session.user) {
+        return res.redirect(303, "/");
+    }
+
+    res.set("Cache-Control", "no-store");
+    return res.sendFile("superstore_dashboard.html", {
+        root: path.join(__dirname, "public")
+    });
+};
+
+app.get("/dashboard.html", serveDashboard);
+// Keep the existing on-disk filename protected as well.
+app.get("/superstore_dashboard.html", serveDashboard);
+
+// Provide a link target for a Sign Out button in the Power BI report.
+app.get("/logout", (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            return res.status(500).send("Unable to log out.");
+        }
+
+        res.clearCookie("connect.sid");
+        return res.redirect(303, "/");
+    });
+});
+
+// Static assets are public; dashboard HTML routes above are session-protected.
+app.use(express.static(path.join(__dirname, "public")));
 
 
 // Test route
@@ -115,7 +169,7 @@ app.post("/api/register", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Registration error:", error.message);
+        logDatabaseError("Registration", error);
 
         if (error.code === "23505") {
             return res.status(409).json({
@@ -197,7 +251,7 @@ app.post("/api/login", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Login error:", error.message);
+        logDatabaseError("Login", error);
 
         res.status(500).json({
             message: "Something went wrong. Please try again."
@@ -233,5 +287,5 @@ pool.query("SELECT NOW()")
         console.log("PostgreSQL connected successfully!");
     })
     .catch((error) => {
-        console.error("Database connection error:", error.message);
+        logDatabaseError("Database connection", error);
     });
